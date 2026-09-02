@@ -991,12 +991,10 @@ Unless you spesifically set the AllowUnicode property to true, we will automatic
 *Please note that we might remove or add Unicode characters that are automatically replaced. This is an "best effort" to save on SMS costs!*
 
 ## Pre-authorization
-Some Strex service codes require recurring billing to be authorized by the user via a confirmation sms or sms pincode.
-This can be achieved either via direct API calls or setting it up to be handled automatically via a keyword.
+Recurring billing requires that end user has authorized it via a confirmation sms or sms pincode. This can be achieved via direct API calls. It can also be handled automatically via a keyword if you have permission for it.
 
 ### Pre-authorization via keyword
-Automatic pre-authorization can be activated on a keyword by either activating it in the
-PreAuth section of the keyword in Strex Connect or via the SDK
+Automatic pre-authorization can be activated on a keyword by either activating it in the PreAuth section of the keyword in Strex Connect or via the SDK.
 
 ```http
 POST /api/keywords
@@ -1034,22 +1032,36 @@ Content-Type: application/json
   "recipient":"2002",
   "content": "HELLO",
   "properties": {
-    "ServiceId": "1234",
-    "preAuthorization": true
+    "preAuthorization": true,
+    "preAuthToken": "123456789123456789"
   }
 }
 ```
 
 If PreAuthorization was not successfully performed, "preAuthorization" will be false.
 
-The new properties are ServiceId and preAuthorization. ServiceId must be added to the outmessage/transaction when doing rebilling in the "preAuthServiceId" field. 
-The ServiceId is always the same for one keyword. Incoming messages forwarded with "preAuthorization" set as "false" are not possible
-to bill via Strex Payment.
+PreAuthToken must be added to the outmessage/transaction when doing rebilling in the "PreAuthToken" field. 
+Incoming messages forwarded with "preAuthorization" set as "false" should not activate a recurring billing process via Strex Payment since payment will fail.
 
 ### Pre-authorization via API with SMS
 Pre-authorization via API can be used with SMS confirmation.
-PreAuthServiceId is an id chosen by you and must be used for all subsequent rebilling. PreAuthServiceDescription is optional, but should be set as this text will be visible for the end user on the Strex "My Page" web page. You can use message_prefix and message_suffix custom properties to influence the start and end of the confirmation SMS sent by Strex.
-Here's an example request:
+PreAuthServiceDescription is optional, but should be set as this text will be visible for the end user on the Strex "My Page" web page. You can use message_prefix and message_suffix custom properties to influence the start and end of the SMS confirmation sent by Strex.
+Here's an example:
+
+```http
+POST /api/strex/preauth
+{
+    "msisdn": "+4798079008",
+    "shortNumber": "2002",
+    "merchantId": "your-merchant-id",
+    "serviceDescription": "your-subscription-description",
+    "prefixMessage": "Dear customer...",
+    "postfixMessage": = "Best Regards...",
+    "age": 18
+};
+```
+
+This will return a preauth token. Use this when creating a recurring Strex transaction:
 
 ```http
 POST /api/strex/transactions
@@ -1062,18 +1074,13 @@ POST /api/strex/transactions
   "serviceCode": "14002",
   "shortNumber": "2002",
   "transactionId": "8502b85f-fac2-47cc-8e55-a20ab8680427",
-  "preAuthServiceId": "your-service-id",
-  "preAuthServiceDescription": "your-service-description",
-  "properties": {
-    "message_prefix": "Dear customer...",
-    "message_suffix": "Best regards..."
-  }
+  "preAuthToken": "<preauth token>"
 }
 ```
 
 ### Pre-authorization via API with OTP
 Pre-authorization via API can be used with OTP (one-time-passord).
-PreAuthServiceId is an id chosen by you and must be used for all subsequent rebilling. PreAuthServiceDescription is optional, but should be set as this text will be visible for the end user on the Strex "My Page" web page. Here are example requests:
+PreAuthServiceDescription is optional, but should be set as this text will be visible for the end user on the Strex "My Page" web page. Here are example requests:
 
 ```http
 POST /api/strex/one-time-passwords
@@ -1100,11 +1107,12 @@ POST /api/strex/transactions
   "serviceCode": "14002",
   "shortNumber": "2002",
   "transactionId": "8502b85f-fac2-47cc-8e55-a20ab8680427",
-  "preAuthServiceId": "your-service-id",
   "preAuthServiceDescription": "your-service-description",
   "oneTimePassword": "1234"
 }
 ```
+
+For later recurring billings, you can retrieve the PreAuthToken from the transaction by calling GetStrexTransactionAsync(transactionId). See next section how to use it.
 
 ### Rebilling with pre-authorization:
 After you've established an end-user agreement you can then bill further for your service with regular POST strex transaction requests. Here's an example:
@@ -1121,13 +1129,12 @@ POST /api/strex/transactions
   "serviceCode": "14002",
   "shortNumber": "2002",
   "transactionId": "8502b85f-fac2-47cc-8e55-a20ab8680427",
-  "preAuthServiceId": "your-service-id",
-  "preAuthServiceDescription": "your-subscription-description"
+  "preAuthToken": "<preauth token>"
 }
 ```
 
 ### Get a pre-authorization token
-This example gets a pre-authorization token.
+This example gets a pre-authorization token. DEPRECATED. You should store the preauth tokens from the methods above on your side.
 
 #### Request
 ```
