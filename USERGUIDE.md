@@ -1056,9 +1056,9 @@ POST /api/strex/preauth
     "merchantId": "your-merchant-id",
     "serviceDescription": "your-subscription-description",
     "prefixMessage": "Dear customer...",
-    "postfixMessage": = "Best Regards...",
+    "postfixMessage": "Best Regards...",
     "age": 18
-};
+}
 ```
 
 This will return a preauth token. Use this when creating a recurring Strex transaction:
