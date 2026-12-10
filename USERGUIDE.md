@@ -1089,7 +1089,9 @@ POST /api/strex/one-time-passwords
   "merchantId": "mer_test",
   "recipient": "+4798079008",
   "sender": "Test",
-  "recurring": true
+  "recurring": true,
+  "messagePrefix": "Dear customer...",
+  "messageSuffix": "Best regards..."
 }
 ```
 
