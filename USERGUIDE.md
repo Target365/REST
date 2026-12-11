@@ -1010,8 +1010,8 @@ POST /api/keywords
         "age": 18,
         "infoText": "Info message sent before preauth message",
         "infoSender": "2002",
-        "prefixMessage": "Text inserted before preauth text",
-        "postfixMessage": "Text inserted after preauth text",
+        "messagePrefix": "Text inserted before preauth text",
+        "messageSuffix": "Text inserted after preauth text",
         "delay": 1,
         "merchantId": "Your merchant id",
         "serviceDescription": "Service description"
@@ -1055,8 +1055,8 @@ POST /api/strex/preauth
     "shortNumber": "2002",
     "merchantId": "your-merchant-id",
     "serviceDescription": "your-subscription-description",
-    "prefixMessage": "Dear customer...",
-    "postfixMessage": "Best Regards...",
+    "messagePrefix": "Dear customer...",
+    "messageSuffix": "Best Regards...",
     "age": 18
 }
 ```
